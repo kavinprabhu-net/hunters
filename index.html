@@ -42,35 +42,43 @@
  ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
  ::-webkit-scrollbar-thumb:hover { background: var(--lime-accent); }
  
- /* Custom cursor */
- #custom-cursor {
- position: fixed; top: 0; left: 0;
- pointer-events: none; z-index: 99999;
- mix-blend-mode: difference;
- }
- #cursor-dot {
- width: 6px; height: 6px; background: white; border-radius: 50%;
- transform: translate(-50%, -50%);
- transition: width 0.2s var(--easing), height 0.2s var(--easing);
- }
- #cursor-ring {
- position: absolute; top: 50%; left: 50%;
- width: 36px; height: 36px;
- border: 1px solid rgba(255,255,255,0.6); border-radius: 50%;
- transform: translate(-50%, -50%);
- transition: all 0.35s var(--easing); opacity: 0;
- }
- #cursor-label {
- position: absolute; top: 50%; left: 50%;
- transform: translate(-50%, calc(-50% + 28px));
- font-family: 'Inter', sans-serif; font-size: 8px;
- font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
- color: white; white-space: nowrap; opacity: 0;
- transition: opacity 0.2s var(--easing);
- }
- body.cursor-hover #cursor-dot { width: 10px; height: 10px; }
- body.cursor-hover #cursor-ring { opacity: 1; width: 52px; height: 52px; }
- body.cursor-hover #cursor-label { opacity: 1; }
+ /* Custom cursor — desktop only */
+@media (hover: hover) and (pointer: fine) {
+  #custom-cursor {
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 99999;
+    mix-blend-mode: difference;
+  }
+  #cursor-dot {
+    width: 6px; height: 6px; background: white; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s var(--easing), height 0.2s var(--easing);
+  }
+  #cursor-ring {
+    position: absolute; top: 50%; left: 50%;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.6); border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: all 0.35s var(--easing); opacity: 0;
+  }
+  #cursor-label {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, calc(-50% + 28px));
+    font-family: 'Inter', sans-serif; font-size: 8px;
+    font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    color: white; white-space: nowrap; opacity: 0;
+    transition: opacity 0.2s var(--easing);
+  }
+  body.cursor-hover #cursor-dot { width: 10px; height: 10px; }
+  body.cursor-hover #cursor-ring { opacity: 1; width: 52px; height: 52px; }
+  body.cursor-hover #cursor-label { opacity: 1; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  #custom-cursor { display: none !important; }
+  html { cursor: auto; }
+  a, button, [role="button"] { cursor: pointer; }
+}
  
  /* Film grain */
  .film-grain::after {
@@ -834,19 +842,23 @@
  // ── Year ──
  document.getElementById('year').textContent = new Date().getFullYear();
  
- // ── Custom Cursor ──
- const cursor = document.getElementById('custom-cursor');
- window.addEventListener('mousemove', e => {
- cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
- });
- function attachCursorHover() {
- document.querySelectorAll('a,button,[role="button"],.polaroid-card,.journey-card').forEach(el => {
- el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
- el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
- });
- }
- attachCursorHover();
- setInterval(attachCursorHover, 2000);
+// ── Custom Cursor ── (desktop only)
+const cursor = document.getElementById('custom-cursor');
+const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+if (!isTouchDevice) {
+  window.addEventListener('mousemove', e => {
+    cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+  });
+  function attachCursorHover() {
+    document.querySelectorAll('a,button,[role="button"],.polaroid-card,.journey-card').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+  }
+  attachCursorHover();
+  setInterval(attachCursorHover, 2000);
+}
  
  // ── Navbar scroll ──
  const navbar = document.getElementById('navbar');
